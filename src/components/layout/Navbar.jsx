@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { GraduationCap, Bell, User, LogOut, Menu } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useSidebar } from '@/context/SidebarContext';
 
 const Navbar = () => {
   const navigate = useNavigate();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const { toggleSidebar } = useSidebar();
 
   const handleLogout = () => {
     navigate('/login');
@@ -16,6 +18,15 @@ const Navbar = () => {
       <div className="px-6 py-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
+            {/* Hamburger Menu Button for Mobile */}
+            <button
+              onClick={toggleSidebar}
+              className="md:hidden p-2 text-gray-400 hover:text-white transition-colors rounded-lg hover:bg-gray-800"
+              aria-label="Toggle menu"
+            >
+              <Menu className="w-6 h-6" />
+            </button>
+
             <Link to="/dashboard" className="flex items-center gap-2 group">
               <div className="p-2 bg-blue-600 rounded-lg group-hover:bg-blue-500 transition-colors">
                 <GraduationCap className="w-6 h-6 text-white" />
@@ -31,9 +42,9 @@ const Navbar = () => {
               <Bell className="w-5 h-5" />
               <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-gray-900"></span>
             </button> */}
-            
+
             <div className="relative">
-              <button 
+              <button
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
                 className="flex items-center gap-3 pl-2 pr-4 py-1.5 rounded-full bg-gray-800 border border-gray-700 hover:border-gray-600 transition-all"
               >
@@ -62,7 +73,7 @@ const Navbar = () => {
                           <User className="w-4 h-4 mr-2" />
                           Perfil
                         </button>
-                        <button 
+                        <button
                           onClick={handleLogout}
                           className="flex items-center w-full px-4 py-2 text-sm text-red-400 hover:bg-red-500/10 transition-colors"
                         >

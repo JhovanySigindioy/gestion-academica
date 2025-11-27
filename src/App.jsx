@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, useLocation } from 'react-router-dom';
 import { ApiProvider } from '@/context/ApiContext';
+import { SidebarProvider } from '@/context/SidebarContext';
 import { Toaster } from '@/components/ui/toaster';
 import Navbar from '@/components/layout/Navbar';
 import Sidebar from '@/components/layout/Sidebar';
@@ -30,10 +31,12 @@ const AppLayout = () => {
 function App() {
   return (
     <ApiProvider>
-      <BrowserRouter>
-        <AppLayout />
-        <Toaster />
-      </BrowserRouter>
+      <SidebarProvider>
+        <BrowserRouter>
+          <AppLayout />
+          <Toaster />
+        </BrowserRouter>
+      </SidebarProvider>
     </ApiProvider>
   );
 }
