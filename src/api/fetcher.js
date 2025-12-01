@@ -1,234 +1,170 @@
-import {
-  mockEstudiantes,
-  mockDocentes,
-  mockAsignaturas,
-  mockCalificaciones,
-  mockCursos,
-  mockDocenteCursos
-} from './mockData';
+import axios from 'axios';
 
-const delay = (ms = 600) => new Promise(resolve => setTimeout(resolve, ms));
+// Configuración de la URL base del backend
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
 
-let estudiantes = [...mockEstudiantes];
-let docentes = [...mockDocentes];
-let asignaturas = [...mockAsignaturas];
-let calificaciones = [...mockCalificaciones];
-let cursos = [...mockCursos];
-let docenteCursos = [...mockDocenteCursos];
+// Crear instancia de axios con configuración por defecto
+const apiAxios = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  timeout: 10000, // 10 segundos
+});
 
-// Estudiantes
+// Interceptor para manejar errores globalmente
+apiAxios.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    console.error('Error en la petición:', error);
+
+    if (error.response) {
+      // El servidor respondió con un código de error
+      throw new Error(error.response.data.error || error.response.data.message || 'Error en el servidor');
+    } else if (error.request) {
+      // La petición se hizo pero no hubo respuesta
+      throw new Error('No se pudo conectar con el servidor. Verifica que el backend esté corriendo.');
+    } else {
+      // Algo pasó al configurar la petición
+      throw new Error(error.message || 'Error desconocido');
+    }
+  }
+);
+
+// =====================================================
+// ESTUDIANTES
+// =====================================================
 export const fetchEstudiantes = async () => {
-  await delay();
-  return [...estudiantes];
+  const response = await apiAxios.get('/api/estudiantes');
+  return response.data;
 };
 
 export const createEstudiante = async (data) => {
-  await delay();
-  const newEstudiante = {
-    ...data,
-    id: Math.max(...estudiantes.map(e => e.id), 0) + 1
-  };
-  estudiantes.push(newEstudiante);
-  return newEstudiante;
+  const response = await apiAxios.post('/api/estudiantes', data);
+  return response.data;
 };
 
 export const updateEstudiante = async (id, data) => {
-  await delay();
-  const index = estudiantes.findIndex(e => e.id === parseInt(id));
-  if (index !== -1) {
-    estudiantes[index] = { ...estudiantes[index], ...data };
-    return estudiantes[index];
-  }
-  throw new Error('Estudiante no encontrado');
+  const response = await apiAxios.put(`/api/estudiantes/${id}`, data);
+  return response.data;
 };
 
 export const deleteEstudiante = async (id) => {
-  await delay();
-  const index = estudiantes.findIndex(e => e.id === parseInt(id));
-  if (index !== -1) {
-    estudiantes.splice(index, 1);
-    return { success: true };
-  }
-  throw new Error('Estudiante no encontrado');
+  const response = await apiAxios.delete(`/api/estudiantes/${id}`);
+  return response.data;
 };
 
-// Docentes
+export const assignStudentToCourse = async (estudianteId, cursoId) => {
+  const response = await apiAxios.put(`/api/relaciones/estudiante-curso/${estudianteId}`, { cursoId });
+  return response.data;
+};
+
+// =====================================================
+// DOCENTES
+// =====================================================
 export const fetchDocentes = async () => {
-  await delay();
-  return [...docentes];
+  const response = await apiAxios.get('/api/docentes');
+  return response.data;
 };
 
 export const createDocente = async (data) => {
-  await delay();
-  const newDocente = {
-    ...data,
-    id: Math.max(...docentes.map(d => d.id), 0) + 1
-  };
-  docentes.push(newDocente);
-  return newDocente;
+  const response = await apiAxios.post('/api/docentes', data);
+  return response.data;
 };
 
 export const updateDocente = async (id, data) => {
-  await delay();
-  const index = docentes.findIndex(d => d.id === parseInt(id));
-  if (index !== -1) {
-    docentes[index] = { ...docentes[index], ...data };
-    return docentes[index];
-  }
-  throw new Error('Docente no encontrado');
+  const response = await apiAxios.put(`/api/docentes/${id}`, data);
+  return response.data;
 };
 
 export const deleteDocente = async (id) => {
-  await delay();
-  const index = docentes.findIndex(d => d.id === parseInt(id));
-  if (index !== -1) {
-    docentes.splice(index, 1);
-    return { success: true };
-  }
-  throw new Error('Docente no encontrado');
+  const response = await apiAxios.delete(`/api/docentes/${id}`);
+  return response.data;
 };
 
-// Asignaturas
+// =====================================================
+// ASIGNATURAS
+// =====================================================
 export const fetchAsignaturas = async () => {
-  await delay();
-  return [...asignaturas];
+  const response = await apiAxios.get('/api/asignaturas');
+  return response.data;
 };
 
 export const createAsignatura = async (data) => {
-  await delay();
-  const newAsignatura = {
-    ...data,
-    id: Math.max(...asignaturas.map(a => a.id), 0) + 1
-  };
-  asignaturas.push(newAsignatura);
-  return newAsignatura;
+  const response = await apiAxios.post('/api/asignaturas', data);
+  return response.data;
 };
 
 export const updateAsignatura = async (id, data) => {
-  await delay();
-  const index = asignaturas.findIndex(a => a.id === parseInt(id));
-  if (index !== -1) {
-    asignaturas[index] = { ...asignaturas[index], ...data };
-    return asignaturas[index];
-  }
-  throw new Error('Asignatura no encontrada');
+  const response = await apiAxios.put(`/api/asignaturas/${id}`, data);
+  return response.data;
 };
 
 export const deleteAsignatura = async (id) => {
-  await delay();
-  const index = asignaturas.findIndex(a => a.id === parseInt(id));
-  if (index !== -1) {
-    asignaturas.splice(index, 1);
-    return { success: true };
-  }
-  throw new Error('Asignatura no encontrada');
+  const response = await apiAxios.delete(`/api/asignaturas/${id}`);
+  return response.data;
 };
 
-// Calificaciones
+// =====================================================
+// CALIFICACIONES
+// =====================================================
 export const fetchCalificaciones = async () => {
-  await delay();
-  return [...calificaciones];
+  const response = await apiAxios.get('/api/calificaciones');
+  return response.data;
 };
 
 export const createCalificacion = async (data) => {
-  await delay();
-  const newCalificacion = {
-    ...data,
-    id: Math.max(...calificaciones.map(c => c.id), 0) + 1
-  };
-  calificaciones.push(newCalificacion);
-  return newCalificacion;
+  const response = await apiAxios.post('/api/calificaciones', data);
+  return response.data;
 };
 
 export const updateCalificacion = async (id, data) => {
-  await delay();
-  const index = calificaciones.findIndex(c => c.id === parseInt(id));
-  if (index !== -1) {
-    calificaciones[index] = { ...calificaciones[index], ...data };
-    return calificaciones[index];
-  }
-  throw new Error('Calificación no encontrada');
+  const response = await apiAxios.put(`/api/calificaciones/${id}`, data);
+  return response.data;
 };
 
 export const deleteCalificacion = async (id) => {
-  await delay();
-  const index = calificaciones.findIndex(c => c.id === parseInt(id));
-  if (index !== -1) {
-    calificaciones.splice(index, 1);
-    return { success: true };
-  }
-  throw new Error('Calificación no encontrada');
+  const response = await apiAxios.delete(`/api/calificaciones/${id}`);
+  return response.data;
 };
 
-// Cursos
+// =====================================================
+// CURSOS
+// =====================================================
 export const fetchCursos = async () => {
-  await delay();
-  return [...cursos];
+  const response = await apiAxios.get('/api/cursos');
+  return response.data;
 };
 
 export const createCurso = async (data) => {
-  await delay();
-  const newCurso = {
-    ...data,
-    id: Math.max(...cursos.map(c => c.id), 0) + 1
-  };
-  cursos.push(newCurso);
-  return newCurso;
+  const response = await apiAxios.post('/api/cursos', data);
+  return response.data;
 };
 
 export const updateCurso = async (id, data) => {
-  await delay();
-  const index = cursos.findIndex(c => c.id === parseInt(id));
-  if (index !== -1) {
-    cursos[index] = { ...cursos[index], ...data };
-    return cursos[index];
-  }
-  throw new Error('Curso no encontrado');
+  const response = await apiAxios.put(`/api/cursos/${id}`, data);
+  return response.data;
 };
 
 export const deleteCurso = async (id) => {
-  await delay();
-  const index = cursos.findIndex(c => c.id === parseInt(id));
-  if (index !== -1) {
-    cursos.splice(index, 1);
-    return { success: true };
-  }
-  throw new Error('Curso no encontrado');
+  const response = await apiAxios.delete(`/api/cursos/${id}`);
+  return response.data;
 };
 
-// Relaciones Docente-Curso
+// =====================================================
+// RELACIONES DOCENTE-CURSO
+// =====================================================
 export const fetchDocenteCursos = async () => {
-  await delay();
-  return [...docenteCursos];
+  const response = await apiAxios.get('/api/relaciones/docente-curso');
+  return response.data;
 };
 
 export const assignTeacherToCourse = async (data) => {
-  await delay();
-  const newRelation = {
-    ...data,
-    id: Math.max(...docenteCursos.map(r => r.id), 0) + 1
-  };
-  docenteCursos.push(newRelation);
-  return newRelation;
+  const response = await apiAxios.post('/api/relaciones/docente-curso', data);
+  return response.data;
 };
 
 export const removeTeacherFromCourse = async (id) => {
-  await delay();
-  const index = docenteCursos.findIndex(r => r.id === parseInt(id));
-  if (index !== -1) {
-    docenteCursos.splice(index, 1);
-    return { success: true };
-  }
-  throw new Error('Relación no encontrada');
-};
-
-// Asignar estudiante a curso (actualizar estudiante)
-export const assignStudentToCourse = async (estudianteId, cursoId) => {
-  await delay();
-  const index = estudiantes.findIndex(e => e.id === parseInt(estudianteId));
-  if (index !== -1) {
-    estudiantes[index] = { ...estudiantes[index], cursoId: parseInt(cursoId) };
-    return estudiantes[index];
-  }
-  throw new Error('Estudiante no encontrado');
+  const response = await apiAxios.delete(`/api/relaciones/docente-curso/${id}`);
+  return response.data;
 };

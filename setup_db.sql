@@ -1,0 +1,9 @@
+CREATE DATABASE IF NOT EXISTS `u311745467_ges_academica`;
+
+CREATE USER IF NOT EXISTS 'u311745467_ges_academica'@'localhost' IDENTIFIED BY 'HOst123*';
+CREATE USER IF NOT EXISTS 'u311745467_ges_academica'@'127.0.0.1' IDENTIFIED BY 'HOst123*';
+
+GRANT ALL PRIVILEGES ON `u311745467_ges_academica`.* TO 'u311745467_ges_academica'@'localhost';
+GRANT ALL PRIVILEGES ON `u311745467_ges_academica`.* TO 'u311745467_ges_academica'@'127.0.0.1';
+
+FLUSH PRIVILEGES;
